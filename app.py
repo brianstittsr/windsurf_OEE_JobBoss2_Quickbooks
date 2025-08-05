@@ -292,11 +292,15 @@ def machines_page():
     logger.info('Machines page requested')
     return render_template('machines.html')
 
+# Create necessary directories if they don't exist
+os.makedirs('templates', exist_ok=True)
+os.makedirs('static/omniverse_extension/thumbnails', exist_ok=True)
+
+# For Vercel deployment
 if __name__ == '__main__':
-    # Create necessary directories if they don't exist
-    os.makedirs('templates', exist_ok=True)
-    os.makedirs('static/omniverse_extension/thumbnails', exist_ok=True)
-    
-    logger.info('Starting Flask app with hot reload enabled')
-    # Run the Flask app with debug mode enabled for hot reload
+    logger.info('Starting Flask app')
+    # Run the Flask app for local development
     app.run(debug=True, host='0.0.0.0', port=5000)
+else:
+    # For Vercel serverless deployment
+    logger.info('Flask app initialized for serverless deployment')
