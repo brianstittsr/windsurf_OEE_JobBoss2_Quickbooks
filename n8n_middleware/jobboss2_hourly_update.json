@@ -1,0 +1,78 @@
+{
+  "name": "JobBoss2 Hourly Update",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "mode": "everyX",
+              "value": 60
+            }
+          ]
+        }
+      },
+      "name": "Hourly Trigger",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {},
+      "name": "JobBoss2 API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "functionCode": "return items.map(item => ({ json: item.json }));"
+      },
+      "name": "Process JobBoss2 Data",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "path": "python3 n8n_middleware/push_to_dashboard.py {{$json}}"
+      },
+      "name": "Send to Dashboard",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1
+    }
+  ],
+  "connections": {
+    "Hourly Trigger": {
+      "main": [
+        [
+          {
+            "node": "JobBoss2 API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JobBoss2 API": {
+      "main": [
+        [
+          {
+            "node": "Process JobBoss2 Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process JobBoss2 Data": {
+      "main": [
+        [
+          {
+            "node": "Send to Dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,118 @@
+#usda 1.0
+(
+    defaultPrim = "FactoryFloor"
+)
+
+def Xform "FactoryFloor"
+{
+    def Scope "Environment"
+    {
+        def Xform "FloorGrid"
+        {
+            def Mesh "Grid"
+            {
+                uniform token[] primvars:displayColor = [(0.3, 0.3, 0.3, 1.0)]
+                float3[] points = [(-10, 0, -10), (10, 0, -10), (10, 0, 10), (-10, 0, 10)]
+                int[] faceVertexCounts = [4]
+                int[] faceVertexIndices = [0, 1, 2, 3]
+            }
+        }
+
+        def DomeLight "MainLight"
+        {
+            color temperature = 6500
+            float intensity = 300
+        }
+    }
+
+    def Scope "Machines"
+    {
+        def Xform "Okuma_MU5000V"
+        {
+            double3 xformOp:translate = (0, 0, 0)
+            def Mesh "Thumbnail"
+            {
+                uniform token[] primvars:displayColor = [(0.6, 0.6, 0.6, 1.0)]
+                string asset:thumbnail = "thumbnails/okuma_mu5000v.png"
+            }
+            def Mesh "OEE_Ring"
+            {
+                float radius = 1.2
+                float height = 0.05
+                uniform token[] primvars:displayColor = [(0.0, 1.0, 0.0, 1.0)]  # Green for high OEE
+            }
+            def Text "Label"
+            {
+                string text = "Okuma MU-5000V"
+                double3 xformOp:translate = (0, 2, 0)
+                float size = 0.5
+            }
+        }
+
+        def Xform "Okuma_Genos_L300"
+        {
+            double3 xformOp:translate = (5, 0, 0)
+            def Mesh "Thumbnail"
+            {
+                uniform token[] primvars:displayColor = [(0.5, 0.5, 0.5, 1.0)]
+                string asset:thumbnail = "thumbnails/okuma_genos_l300.png"
+            }
+            def Mesh "OEE_Ring"
+            {
+                float radius = 1.2
+                float height = 0.05
+                uniform token[] primvars:displayColor = [(1.0, 1.0, 0.0, 1.0)]  # Yellow for medium OEE
+            }
+            def Text "Label"
+            {
+                string text = "Okuma Genos L300"
+                double3 xformOp:translate = (0, 2, 0)
+                float size = 0.5
+            }
+        }
+
+        def Xform "Doosan_DVF_5000"
+        {
+            double3 xformOp:translate = (0, 0, 5)
+            def Mesh "Thumbnail"
+            {
+                uniform token[] primvars:displayColor = [(0.7, 0.7, 0.7, 1.0)]
+                string asset:thumbnail = "thumbnails/doosan_dvf_5000.png"
+            }
+            def Mesh "OEE_Ring"
+            {
+                float radius = 1.2
+                float height = 0.05
+                uniform token[] primvars:displayColor = [(1.0, 0.0, 0.0, 1.0)]  # Red for low OEE
+            }
+            def Text "Label"
+            {
+                string text = "Doosan DVF 5000"
+                double3 xformOp:translate = (0, 2, 0)
+                float size = 0.5
+            }
+        }
+
+        def Xform "Doosan_Puma_4100"
+        {
+            double3 xformOp:translate = (5, 0, 5)
+            def Mesh "Thumbnail"
+            {
+                uniform token[] primvars:displayColor = [(0.4, 0.4, 0.4, 1.0)]
+                string asset:thumbnail = "thumbnails/doosan_puma_4100.png"
+            }
+            def Mesh "OEE_Ring"
+            {
+                float radius = 1.2
+                float height = 0.05
+                uniform token[] primvars:displayColor = [(0.0, 1.0, 0.0, 1.0)]
+            }
+            def Text "Label"
+            {
+                string text = "Doosan Puma 4100"
+                double3 xformOp:translate = (0, 2, 0)
+                float size = 0.5
+            }
+        }
+    }
+}

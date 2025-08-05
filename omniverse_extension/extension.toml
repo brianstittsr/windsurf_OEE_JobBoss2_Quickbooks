@@ -1,0 +1,5 @@
+[package]
+name = "omniverse_jobboss_dashboard"
+version = "1.0.0"
+title = "JobBOSS² + QuickBooks + OEE Dashboard"
+description = "An Omniverse Kit extension dashboard integrating JobBOSS², QuickBooks, and OEE data."

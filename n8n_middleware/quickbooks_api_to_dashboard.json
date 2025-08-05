@@ -1,0 +1,33 @@
+{
+  "name": "QuickBooks API to Dashboard",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "url": "https://quickbooks.api.intuit.com/v3/company/{companyId}/report/ProfitAndLoss",
+        "responseFormat": "json"
+      },
+      "name": "QuickBooks API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "functionCode": "return items.map(item => ({ json: item.json }));"
+      },
+      "name": "Process QuickBooks Data",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "path": "python3 n8n_middleware/push_to_dashboard.py {{$json}}",
+        "options": {}
+      },
+      "name": "Send to Dashboard",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1
+    }
+  ],
+  "connections": {}
+}

@@ -1,0 +1,33 @@
+{
+  "name": "JobBoss2 API to Dashboard",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "url": "https://api.jobboss2.com/v1/jobs",
+        "responseFormat": "json"
+      },
+      "name": "JobBoss2 API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "functionCode": "return items.map(item => ({ json: item.json }));"
+      },
+      "name": "Process JobBoss2 Data",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "path": "python3 n8n_middleware/push_to_dashboard.py {{$json}}",
+        "options": {}
+      },
+      "name": "Send to Dashboard",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1
+    }
+  ],
+  "connections": {}
+}

@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobBOSS² Integration | Manufacturing Command Center</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #1976D2;
+            --success-color: #4CAF50;
+            --warning-color: #FFC107;
+            --danger-color: #F44336;
+            --light-color: #f5f5f5;
+            --dark-color: #212121;
+            --card-bg-light: #ffffff;
+            --card-bg-dark: #333333;
+            --text-light: #212121;
+            --text-dark: #f5f5f5;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-color);
+            color: var(--text-light);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 0;
+            margin: 0;
+        }
+        
+        body.dark-mode {
+            background-color: var(--dark-color);
+            color: var(--text-dark);
+        }
+        
+        .dark-mode .card {
+            background-color: var(--card-bg-dark);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        
+        .dark-mode .header {
+            background-color: #1a1a1a;
+        }
+        
+        .dark-mode .sidebar {
+            background-color: #2a2a2a;
+        }
+        
+        .dark-mode .sidebar-item {
+            color: var(--text-dark);
+        }
+        
+        .dark-mode table {
+            color: var(--text-dark);
+        }
+        
+        .dark-mode th {
+            background-color: #444;
+        }
+        
+        .dark-mode tr:nth-child(even) {
+            background-color: #3a3a3a;
+        }
+        
+        .dark-mode tr:hover {
+            background-color: #505050;
+        }
+        
+        .container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            grid-template-rows: 60px 1fr;
+            grid-template-areas:
+                "header header"
+                "sidebar main";
+            height: 100vh;
+        }
+        
+        .header {
+            grid-area: header;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+        
+        .sidebar {
+            grid-area: sidebar;
+            background-color: #f0f0f0;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar-section {
+            margin-bottom: 25px;
+        }
+        
+        .sidebar-section h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .sidebar-item {
+            display: block;
+            padding: 8px 10px;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            text-decoration: none;
+            color: var(--text-light);
+        }
+        
+        .sidebar-item:hover {
+            background-color: rgba(0,0,0,0.05);
+        }
+        
+        .sidebar-item.active {
+            background-color: rgba(25, 118, 210, 0.1);
+            border-left: 3px solid var(--primary-color);
+        }
+        
+        .sidebar-item i {
+            margin-right: 8px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .main {
+            grid-area: main;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .card {
+            background-color: var(--card-bg-light);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin: 0;
+        }
+        
+        .card-body {
+            padding: 15px;
+        }
+        
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            background-color: var(--primary-color);
+            color: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+        }
+        
+        .btn:hover {
+            background-color: #1565C0;
+        }
+        
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f5f5f5;
+            font-weight: 500;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .badge-success {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: var(--success-color);
+        }
+        
+        .badge-warning {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: #FF8F00;
+        }
+        
+        .badge-danger {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: var(--danger-color);
+        }
+        
+        .badge-info {
+            background-color: rgba(33, 150, 243, 0.1);
+            color: #2196F3;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: var(--success-color);
+            transition: width 0.3s ease;
+        }
+        
+        .progress-fill.warning {
+            background-color: var(--warning-color);
+        }
+        
+        .progress-fill.danger {
+            background-color: var(--danger-color);
+        }
+        
+        .metric {
+            text-align: center;
+            padding: 15px;
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .metric-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "header"
+                    "main";
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .grid-2, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>JobBOSS² Integration Dashboard</h1>
+            <div class="header-controls">
+                <label class="theme-switch">
+                    <input type="checkbox" id="themeToggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </header>
+        
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Dashboard</h3>
+                <a href="/" class="sidebar-item">
+                    <i class="fas fa-tachometer-alt"></i> Overview
+                </a>
+                <a href="/analytics" class="sidebar-item">
+                    <i class="fas fa-chart-line"></i> Analytics
+                </a>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Data Sources</h3>
+                <a href="/jobboss" class="sidebar-item active">
+                    <i class="fas fa-industry"></i> JobBOSS²
+                </a>
+                <a href="/quickbooks" class="sidebar-item">
+                    <i class="fas fa-file-invoice-dollar"></i> QuickBooks
+                </a>
+                <a href="/oee" class="sidebar-item">
+                    <i class="fas fa-cogs"></i> OEE Data
+                </a>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Machine Groups</h3>
+                <a href="/mills" class="sidebar-item">
+                    <i class="fas fa-tools"></i> Mills
+                </a>
+                <a href="/lathes" class="sidebar-item">
+                    <i class="fas fa-sync"></i> Lathes
+                </a>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Resources</h3>
+                <a href="/machinists" class="sidebar-item">
+                    <i class="fas fa-users"></i> Machinists
+                </a>
+                <a href="/schedules" class="sidebar-item">
+                    <i class="fas fa-calendar-alt"></i> Shift Schedules
+                </a>
+                <a href="/machines" class="sidebar-item">
+                    <i class="fas fa-robot"></i> All Machines
+                </a>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main">
+            <h2>JobBOSS² Manufacturing Data</h2>
+            <p>Real-time production data from JobBOSS² ERP system</p>
+            
+            <!-- Key Metrics -->
+            <div class="grid-4" style="margin-top: 20px;">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="metric">
+                            <div class="metric-value" style="color: var(--primary-color);">47</div>
+                            <div class="metric-label">Active Jobs</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="metric">
+                            <div class="metric-value" style="color: var(--success-color);">$2.8M</div>
+                            <div class="metric-label">Monthly Revenue</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="metric">
+                            <div class="metric-value" style="color: var(--warning-color);">92.3%</div>
+                            <div class="metric-label">On-Time Delivery</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="metric">
+                            <div class="metric-value" style="color: var(--danger-color);">8</div>
+                            <div class="metric-label">Overdue Jobs</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Production Jobs -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Active Production Jobs</h2>
+                    <button class="btn btn-sm" onclick="refreshJobs()">
+                        <i class="fas fa-sync"></i> Refresh
+                    </button>
+                </div>
+                <div class="card-body">
+                    <table id="jobsTable">
+                        <thead>
+                            <tr>
+                                <th>Job #</th>
+                                <th>Customer</th>
+                                <th>Part Number</th>
+                                <th>Description</th>
+                                <th>Qty</th>
+                                <th>Machine</th>
+                                <th>Progress</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="jobsTableBody">
+                            <!-- Jobs will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Work Orders and Materials -->
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Work Orders</h2>
+                        <button class="btn btn-sm" onclick="refreshWorkOrders()">
+                            <i class="fas fa-sync"></i> Refresh
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>WO #</th>
+                                    <th>Operation</th>
+                                    <th>Setup Time</th>
+                                    <th>Run Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="workOrdersTableBody">
+                                <!-- Work orders populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Material Requirements</h2>
+                        <button class="btn btn-sm" onclick="refreshMaterials()">
+                            <i class="fas fa-sync"></i> Refresh
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Part #</th>
+                                    <th>Description</th>
+                                    <th>Required</th>
+                                    <th>Available</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="materialsTableBody">
+                                <!-- Materials populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Customer Orders -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Recent Customer Orders</h2>
+                    <button class="btn btn-sm" onclick="refreshOrders()">
+                        <i class="fas fa-sync"></i> Refresh
+                    </button>
+                </div>
+                <div class="card-body">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Order Date</th>
+                                <th>Ship Date</th>
+                                <th>Total Value</th>
+                                <th>Payment Terms</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTableBody">
+                            <!-- Orders populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        // Theme toggle
+        const themeToggle = document.getElementById('themeToggle');
+        if (localStorage.getItem('darkTheme') === 'true') {
+            document.body.classList.add('dark-mode');
+            themeToggle.checked = true;
+        }
+        themeToggle.addEventListener('change', function() {
+            if (this.checked) {
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('darkTheme', 'true');
+            } else {
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem('darkTheme', 'false');
+            }
+        });
+        
+        // Mock JobBOSS² data
+        const jobsData = [
+            {
+                jobNumber: 'JOB-2023-089',
+                customer: 'Aerospace Dynamics',
+                partNumber: 'AD-7845-B',
+                description: 'Titanium Bracket Assembly',
+                quantity: 150,
+                machine: 'Mill-01',
+                progress: 75,
+                dueDate: '2025-08-15',
+                status: 'In Progress'
+            },
+            {
+                jobNumber: 'JOB-2023-092',
+                customer: 'Precision Manufacturing',
+                partNumber: 'PM-3421-X',
+                description: 'Steel Shaft Component',
+                quantity: 200,
+                machine: 'Lathe-01',
+                progress: 45,
+                dueDate: '2025-08-20',
+                status: 'In Progress'
+            },
+            {
+                jobNumber: 'JOB-2023-087',
+                customer: 'Industrial Solutions',
+                partNumber: 'IS-9876-C',
+                description: 'Aluminum Housing',
+                quantity: 75,
+                machine: 'Mill-03',
+                progress: 90,
+                dueDate: '2025-08-10',
+                status: 'Finishing'
+            },
+            {
+                jobNumber: 'JOB-2023-094',
+                customer: 'Tech Components',
+                partNumber: 'TC-5432-A',
+                description: 'Precision Gear',
+                quantity: 300,
+                machine: 'Lathe-02',
+                progress: 25,
+                dueDate: '2025-08-25',
+                status: 'Setup'
+            },
+            {
+                jobNumber: 'JOB-2023-091',
+                customer: 'Marine Systems',
+                partNumber: 'MS-1234-D',
+                description: 'Stainless Steel Fitting',
+                quantity: 100,
+                machine: 'Mill-02',
+                progress: 100,
+                dueDate: '2025-08-05',
+                status: 'Complete'
+            }
+        ];
+        
+        const workOrdersData = [
+            { woNumber: 'WO-001-089', operation: 'Rough Machining', setupTime: '45 min', runTime: '3.2 hrs', status: 'Active' },
+            { woNumber: 'WO-002-092', operation: 'Turning Operation', setupTime: '30 min', runTime: '2.8 hrs', status: 'Active' },
+            { woNumber: 'WO-003-087', operation: 'Finish Machining', setupTime: '25 min', runTime: '1.5 hrs', status: 'Complete' },
+            { woNumber: 'WO-004-094', operation: 'Initial Setup', setupTime: '60 min', runTime: '4.1 hrs', status: 'Setup' }
+        ];
+        
+        const materialsData = [
+            { partNumber: 'MAT-TI-001', description: 'Titanium Grade 5 Bar', required: 150, available: 200, status: 'Available' },
+            { partNumber: 'MAT-ST-002', description: '4140 Steel Round', required: 200, available: 180, status: 'Low Stock' },
+            { partNumber: 'MAT-AL-003', description: '6061 Aluminum Plate', required: 75, available: 100, status: 'Available' },
+            { partNumber: 'MAT-SS-004', description: '316 Stainless Steel', required: 100, available: 50, status: 'Critical' }
+        ];
+        
+        const ordersData = [
+            { orderNumber: 'ORD-2023-156', customer: 'Aerospace Dynamics', orderDate: '2025-07-15', shipDate: '2025-08-20', totalValue: '$125,000', paymentTerms: 'Net 30', status: 'Processing' },
+            { orderNumber: 'ORD-2023-157', customer: 'Precision Manufacturing', orderDate: '2025-07-18', shipDate: '2025-08-25', totalValue: '$85,000', paymentTerms: 'Net 30', status: 'Processing' },
+            { orderNumber: 'ORD-2023-155', customer: 'Industrial Solutions', orderDate: '2025-07-10', shipDate: '2025-08-15', totalValue: '$95,000', paymentTerms: 'Net 15', status: 'Shipped' }
+        ];
+        
+        // Populate tables
+        function populateJobsTable() {
+            const tbody = document.getElementById('jobsTableBody');
+            tbody.innerHTML = '';
+            
+            jobsData.forEach(job => {
+                const row = document.createElement('tr');
+                let statusClass = job.status === 'Complete' ? 'badge-success' : job.status === 'Setup' ? 'badge-warning' : 'badge-info';
+                let progressClass = job.progress >= 80 ? '' : job.progress >= 50 ? 'warning' : 'danger';
+                
+                row.innerHTML = `
+                    <td>${job.jobNumber}</td>
+                    <td>${job.customer}</td>
+                    <td>${job.partNumber}</td>
+                    <td>${job.description}</td>
+                    <td>${job.quantity}</td>
+                    <td>${job.machine}</td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div class="progress-bar" style="flex: 1;">
+                                <div class="progress-fill ${progressClass}" style="width: ${job.progress}%"></div>
+                            </div>
+                            <span style="min-width: 40px;">${job.progress}%</span>
+                        </div>
+                    </td>
+                    <td>${job.dueDate}</td>
+                    <td><span class="badge ${statusClass}">${job.status}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function populateWorkOrdersTable() {
+            const tbody = document.getElementById('workOrdersTableBody');
+            tbody.innerHTML = '';
+            workOrdersData.forEach(wo => {
+                const row = document.createElement('tr');
+                let statusClass = wo.status === 'Complete' ? 'badge-success' : wo.status === 'Setup' ? 'badge-warning' : 'badge-info';
+                row.innerHTML = `
+                    <td>${wo.woNumber}</td>
+                    <td>${wo.operation}</td>
+                    <td>${wo.setupTime}</td>
+                    <td>${wo.runTime}</td>
+                    <td><span class="badge ${statusClass}">${wo.status}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function populateMaterialsTable() {
+            const tbody = document.getElementById('materialsTableBody');
+            tbody.innerHTML = '';
+            materialsData.forEach(material => {
+                const row = document.createElement('tr');
+                let statusClass = material.status === 'Available' ? 'badge-success' : material.status === 'Low Stock' ? 'badge-warning' : 'badge-danger';
+                row.innerHTML = `
+                    <td>${material.partNumber}</td>
+                    <td>${material.description}</td>
+                    <td>${material.required}</td>
+                    <td>${material.available}</td>
+                    <td><span class="badge ${statusClass}">${material.status}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function populateOrdersTable() {
+            const tbody = document.getElementById('ordersTableBody');
+            tbody.innerHTML = '';
+            ordersData.forEach(order => {
+                const row = document.createElement('tr');
+                let statusClass = order.status === 'Shipped' ? 'badge-success' : 'badge-info';
+                row.innerHTML = `
+                    <td>${order.orderNumber}</td>
+                    <td>${order.customer}</td>
+                    <td>${order.orderDate}</td>
+                    <td>${order.shipDate}</td>
+                    <td>${order.totalValue}</td>
+                    <td>${order.paymentTerms}</td>
+                    <td><span class="badge ${statusClass}">${order.status}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        // Refresh functions
+        function refreshJobs() { populateJobsTable(); }
+        function refreshWorkOrders() { populateWorkOrdersTable(); }
+        function refreshMaterials() { populateMaterialsTable(); }
+        function refreshOrders() { populateOrdersTable(); }
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            populateJobsTable();
+            populateWorkOrdersTable();
+            populateMaterialsTable();
+            populateOrdersTable();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobBOSS² + QuickBooks + OEE Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .dashboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+        .machine-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            padding: 20px;
+            width: 320px;
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .machine-card:hover {
+            transform: translateY(-5px);
+        }
+        .machine-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 2;
+        }
+        .machine-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        .machine-icon {
+            width: 50px;
+            height: 50px;
+            background-color: #eee;
+            border-radius: 50%;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .oee-overlay {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: rgba(0,0,0,0.7);
+            color: white;
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-weight: bold;
+            font-size: 16px;
+            z-index: 3;
+        }
+        .machine-name {
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .machine-type {
+            color: #666;
+            font-size: 14px;
+        }
+        .metric {
+            margin: 15px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+        .metric-label {
+            color: #666;
+        }
+        .metric-value {
+            font-weight: bold;
+        }
+        .oee-bar {
+            height: 12px;
+            background-color: #eee;
+            border-radius: 6px;
+            margin-top: 5px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+        }
+        .oee-fill {
+            height: 100%;
+            background-color: #4CAF50;
+            transition: width 0.5s ease;
+            background-image: linear-gradient(45deg, rgba(255,255,255,0.15) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0.15) 75%, transparent 75%, transparent);
+            background-size: 20px 20px;
+            animation: progress-bar-stripes 1s linear infinite;
+        }
+        @keyframes progress-bar-stripes {
+            from { background-position: 0 0; }
+            to { background-position: 20px 0; }
+        }
+        .status {
+            text-align: center;
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f8f8f8;
+            border-radius: 4px;
+        }
+        .connection-status {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        .connected {
+            background-color: #4CAF50;
+        }
+        .disconnected {
+            background-color: #F44336;
+        }
+        .last-update {
+            color: #666;
+            font-size: 12px;
+        }
+        
+        /* Dark mode styles */
+        .dark-mode {
+            background-color: #222;
+            color: #eee;
+        }
+        
+        .dark-mode h1 {
+            color: #fff;
+        }
+        
+        .dark-mode .machine-card {
+            background-color: #333;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        
+        .dark-mode .machine-type,
+        .dark-mode .metric-label {
+            color: #aaa;
+        }
+        
+        .dark-mode .status {
+            background-color: #444;
+        }
+        
+        .dark-mode .last-update {
+            color: #aaa;
+        }
+        
+        /* Toggle switch */
+        .theme-switch-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .theme-switch {
+            display: inline-block;
+            height: 24px;
+            position: relative;
+            width: 50px;
+        }
+        
+        .theme-switch input {
+            display: none;
+        }
+        
+        .slider {
+            background-color: #ccc;
+            bottom: 0;
+            cursor: pointer;
+            left: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            background-color: white;
+            bottom: 4px;
+            content: "";
+            height: 16px;
+            left: 4px;
+            position: absolute;
+            transition: .4s;
+            width: 16px;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #2196F3;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .theme-switch-wrapper span {
+            margin-left: 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <h1>JobBOSS² + QuickBooks + OEE Dashboard</h1>
+    <div style="text-align: center; margin-bottom: 20px; color: #666;">
+        <p>Version 1.1 - Flask Edition with Hot Reload</p>
+        <p><small>Last updated: August 5, 2025</small></p>
+    </div>
+    
+    <div class="theme-switch-wrapper">
+        <label class="theme-switch" for="checkbox">
+            <input type="checkbox" id="checkbox" />
+            <div class="slider"></div>
+        </label>
+        <span>Dark Mode</span>
+    </div>
+    
+    <div class="dashboard" id="machineContainer">
+        <!-- Machine cards will be inserted here dynamically -->
+    </div>
+    
+    <div class="status">
+        <div>
+            <span class="connection-status" id="connectionStatus"></span>
+            <span id="connectionText">Disconnected</span>
+        </div>
+        <div class="last-update" id="lastUpdate">Last update: Never</div>
+    </div>
+
+    <script>
+        // Store machine data
+        let machines = {};
+        
+        // WebSocket connection
+        let socket;
+        let isConnected = false;
+        
+        // Connect to WebSocket server
+        function connectWebSocket() {
+            socket = new WebSocket('ws://localhost:8766');
+            
+            socket.onopen = function(e) {
+                console.log('Connected to WebSocket server');
+                isConnected = true;
+                updateConnectionStatus();
+            };
+            
+            socket.onmessage = function(event) {
+                console.log('Data received:', event.data);
+                const data = JSON.parse(event.data);
+                updateDashboard(data);
+            };
+            
+            socket.onclose = function(event) {
+                if (event.wasClean) {
+                    console.log(`Connection closed cleanly, code=${event.code} reason=${event.reason}`);
+                } else {
+                    console.log('Connection died');
+                }
+                isConnected = false;
+                updateConnectionStatus();
+                
+                // Try to reconnect after 5 seconds
+                setTimeout(connectWebSocket, 5000);
+            };
+            
+            socket.onerror = function(error) {
+                console.log(`WebSocket error: ${error.message}`);
+                isConnected = false;
+                updateConnectionStatus();
+            };
+        }
+        
+        // Update connection status indicator
+        function updateConnectionStatus() {
+            const statusElement = document.getElementById('connectionStatus');
+            const textElement = document.getElementById('connectionText');
+            
+            if (isConnected) {
+                statusElement.className = 'connection-status connected';
+                textElement.textContent = 'Connected';
+            } else {
+                statusElement.className = 'connection-status disconnected';
+                textElement.textContent = 'Disconnected (reconnecting...)';
+            }
+        }
+        
+        // Update dashboard with new data
+        function updateDashboard(data) {
+            if (!data.machines || !Array.isArray(data.machines)) return;
+            
+            const container = document.getElementById('machineContainer');
+            
+            // Update or create machine cards
+            data.machines.forEach(machine => {
+                machines[machine.name] = machine;
+            });
+            
+            // Clear container and rebuild all cards
+            container.innerHTML = '';
+            
+            // Create machine cards
+            Object.values(machines).forEach(machine => {
+                const card = createMachineCard(machine);
+                container.appendChild(card);
+            });
+            
+            // Update last update time
+            document.getElementById('lastUpdate').textContent = 
+                `Last update: ${new Date().toLocaleTimeString()}`;
+        }
+        
+        // Create a machine card element
+        function createMachineCard(machine) {
+            const card = document.createElement('div');
+            card.className = 'machine-card';
+            
+            // Determine icon based on machine type
+            let icon = '🔧';
+            if (machine.type.includes('Mill')) {
+                icon = '🔄';
+            } else if (machine.type.includes('Lathe')) {
+                icon = '⚙️';
+            }
+            
+            // Determine OEE color
+            let oeeColor = '#4CAF50'; // Green by default
+            if (machine.oee < 70) {
+                oeeColor = '#F44336'; // Red for low OEE
+            } else if (machine.oee < 85) {
+                oeeColor = '#FFC107'; // Yellow for medium OEE
+            }
+            
+            // Use the correct path to the thumbnail image
+            // In Flask, static files are served from the static folder
+            const thumbnailPath = "{{ url_for('static', filename='') }}" + 'omniverse_extension/thumbnails/' + machine.thumbnail.split('/').pop();
+            
+            card.innerHTML = `
+                <div class="oee-overlay" style="background-color: ${oeeColor}">${machine.oee}%</div>
+                <img class="machine-image" src="${thumbnailPath}" alt="${machine.name}" onerror="this.src='https://via.placeholder.com/320x180?text=Machine+Image'">
+                
+                <div class="machine-header">
+                    <div class="machine-icon">${icon}</div>
+                    <div>
+                        <div class="machine-name">${machine.name}</div>
+                        <div class="machine-type">${machine.type}</div>
+                    </div>
+                </div>
+                
+                <div class="metric">
+                    <span class="metric-label">OEE</span>
+                    <span class="metric-value">${machine.oee}%</span>
+                </div>
+                <div class="oee-bar">
+                    <div class="oee-fill" style="width: ${machine.oee}%; background-color: ${oeeColor}"></div>
+                </div>
+                
+                <div class="metric">
+                    <span class="metric-label">Current Job</span>
+                    <span class="metric-value">${machine.job}</span>
+                </div>
+                
+                <div class="metric">
+                    <span class="metric-label">Revenue</span>
+                    <span class="metric-value">$${machine.revenue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+                </div>
+            `;
+            
+            return card;
+        }
+        
+        // Dark mode toggle functionality
+        function toggleDarkMode(isDark) {
+            const body = document.body;
+            if (isDark) {
+                body.classList.add('dark-mode');
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                body.classList.remove('dark-mode');
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        }
+        
+        // Initialize the dashboard
+        window.onload = function() {
+            connectWebSocket();
+            
+            // Check for saved dark mode preference
+            const darkModeToggle = document.getElementById('checkbox');
+            const darkMode = localStorage.getItem('darkMode');
+            
+            if (darkMode === 'enabled') {
+                darkModeToggle.checked = true;
+                toggleDarkMode(true);
+            }
+            
+            // Add event listener for dark mode toggle
+            darkModeToggle.addEventListener('change', function(event) {
+                toggleDarkMode(event.target.checked);
+            });
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{
+    "name": "JobBOSS2_QuickBooks_OEE_to_Omniverse",
+    "nodes": [
+        {
+            "name": "JobBOSS2 API",
+            "type": "httpRequest",
+            "parameters": {
+                "url": "https://api.jobboss2.com/v1/jobs",
+                "method": "GET"
+            }
+        },
+        {
+            "name": "QuickBooks API",
+            "type": "httpRequest",
+            "parameters": {
+                "url": "https://quickbooks.api.intuit.com/v3/company/{company_id}/query",
+                "method": "POST"
+            }
+        },
+        {
+            "name": "OEE Data",
+            "type": "mqtt",
+            "parameters": {
+                "topic": "factory/machines/oee"
+            }
+        },
+        {
+            "name": "Aggregate Data",
+            "type": "function",
+            "parameters": {
+                "functionCode": "return [{ json: { jobs: items[0].json, quickbooks: items[1].json, oee: items[2].json }}];"
+            }
+        },
+        {
+            "name": "Send to Omniverse",
+            "type": "httpRequest",
+            "parameters": {
+                "url": "http://omniverse.local/api/dashboard",
+                "method": "POST"
+            }
+        }
+    ]
+}

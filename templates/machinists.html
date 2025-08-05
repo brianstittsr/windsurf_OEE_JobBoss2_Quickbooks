@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machinists Management | Manufacturing Command Center</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.css">
+    <style>
+        :root {
+            --primary-color: #1976D2;
+            --secondary-color: #424242;
+            --success-color: #4CAF50;
+            --warning-color: #FFC107;
+            --danger-color: #F44336;
+            --light-color: #f5f5f5;
+            --dark-color: #212121;
+            --card-bg-light: #ffffff;
+            --card-bg-dark: #333333;
+            --text-light: #212121;
+            --text-dark: #f5f5f5;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-color);
+            color: var(--text-light);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 0;
+            margin: 0;
+        }
+        
+        /* Dark mode */
+        body.dark-mode {
+            background-color: var(--dark-color);
+            color: var(--text-dark);
+        }
+        
+        .dark-mode .card {
+            background-color: var(--card-bg-dark);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        
+        .dark-mode .header {
+            background-color: #1a1a1a;
+        }
+        
+        .dark-mode .sidebar {
+            background-color: #2a2a2a;
+        }
+        
+        .dark-mode .metric-label {
+            color: #aaa;
+        }
+        
+        .dark-mode table {
+            color: var(--text-dark);
+        }
+        
+        .dark-mode th {
+            background-color: #444;
+        }
+        
+        .dark-mode tr:nth-child(even) {
+            background-color: #3a3a3a;
+        }
+        
+        .dark-mode tr:hover {
+            background-color: #505050;
+        }
+        
+        /* Layout */
+        .container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            grid-template-rows: 60px 1fr 40px;
+            grid-template-areas:
+                "header header"
+                "sidebar main"
+                "footer footer";
+            height: 100vh;
+        }
+        
+        /* Header */
+        .header {
+            grid-area: header;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+        
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            grid-area: sidebar;
+            background-color: #f0f0f0;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar-section {
+            margin-bottom: 25px;
+        }
+        
+        .sidebar-section h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .sidebar-item {
+            display: block;
+            padding: 8px 10px;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            text-decoration: none;
+            color: var(--text-light);
+        }
+        
+        .sidebar-item:hover {
+            background-color: rgba(0,0,0,0.05);
+        }
+        
+        .sidebar-item.active {
+            background-color: rgba(25, 118, 210, 0.1);
+            border-left: 3px solid var(--primary-color);
+        }
+        
+        .sidebar-item i {
+            margin-right: 8px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .dark-mode .sidebar-item {
+            color: var(--text-dark);
+        }
+        
+        .dark-mode .sidebar-item:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        
+        .dark-mode .sidebar-item.active {
+            background-color: rgba(25, 118, 210, 0.3);
+        }
+        
+        /* Main content */
+        .main {
+            grid-area: main;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        /* Cards */
+        .card {
+            background-color: var(--card-bg-light);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin: 0;
+        }
+        
+        .card-body {
+            padding: 15px;
+        }
+        
+        .card-footer {
+            padding: 10px 15px;
+            border-top: 1px solid #eee;
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        /* Button styles */
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            background-color: var(--primary-color);
+            color: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+        }
+        
+        .btn:hover {
+            background-color: #1565C0;
+        }
+        
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+        }
+        
+        .btn-success:hover {
+            background-color: #388E3C;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: #333;
+        }
+        
+        .btn-warning:hover {
+            background-color: #FFA000;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+        }
+        
+        .btn-danger:hover {
+            background-color: #D32F2F;
+        }
+        
+        /* Table styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f5f5f5;
+            font-weight: 500;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+        
+        /* Badge styles */
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .badge-success {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: var(--success-color);
+        }
+        
+        .badge-warning {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: #FF8F00;
+        }
+        
+        .badge-danger {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: var(--danger-color);
+        }
+        
+        /* Machinist profile cards */
+        .machinist-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .machinist-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #757575;
+            overflow: hidden;
+        }
+        
+        .machinist-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .machinist-info {
+            flex: 1;
+        }
+        
+        .machinist-name {
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+        
+        .machinist-role {
+            font-size: 0.85rem;
+            color: #757575;
+        }
+        
+        .machinist-stats {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: #757575;
+        }
+        
+        .chart-container {
+            height: 300px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "header"
+                    "main"
+                    "footer";
+            }
+            
+            .sidebar {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Manufacturing Command Center</h1>
+            <div class="header-controls">
+                <div class="connection-status">
+                    <div class="status-indicator" id="connectionStatus"></div>
+                    <span id="connectionText">Disconnected</span>
+                </div>
+                <label class="theme-switch">
+                    <input type="checkbox" id="themeToggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </header>
+        
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Dashboard</h3>
+                <a href="/" class="sidebar-item">
+                    <i class="fas fa-tachometer-alt"></i> Overview
+                </a>
+                <a href="/analytics" class="sidebar-item">
+                    <i class="fas fa-chart-line"></i> Analytics
+                </a>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Data Sources</h3>
+                <a href="/jobboss" class="sidebar-item">
+                    <i class="fas fa-industry"></i> JobBOSS²
+                </a>
+                <a href="/quickbooks" class="sidebar-item">
+                    <i class="fas fa-file-invoice-dollar"></i> QuickBooks
+                </a>
+                <a href="/oee" class="sidebar-item">
+                    <i class="fas fa-cogs"></i> OEE Data
+                </a>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Machine Groups</h3>
+                <a href="/mills" class="sidebar-item">
+                    <i class="fas fa-tools"></i> Mills
+                </a>
+                <a href="/lathes" class="sidebar-item">
+                    <i class="fas fa-sync"></i> Lathes
+                </a>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Resources</h3>
+                <a href="/machinists" class="sidebar-item active">
+                    <i class="fas fa-users"></i> Machinists
+                </a>
+                <a href="/schedules" class="sidebar-item">
+                    <i class="fas fa-calendar-alt"></i> Shift Schedules
+                </a>
+                <a href="/machines" class="sidebar-item">
+                    <i class="fas fa-robot"></i> All Machines
+                </a>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Machinists Management</h2>
+                    <button class="btn btn-sm" id="refreshMachinists">
+                        <i class="fas fa-sync"></i> Refresh
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                        <div>
+                            <button class="btn btn-success">
+                                <i class="fas fa-plus"></i> Add Machinist
+                            </button>
+                        </div>
+                        <div>
+                            <input type="text" placeholder="Search machinists..." style="padding: 8px; border-radius: 4px; border: 1px solid #ddd; width: 250px;">
+                        </div>
+                    </div>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Machinist</th>
+                                <th>Skill Level</th>
+                                <th>Current Job</th>
+                                <th>Performance</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="machinistsTable">
+                            <!-- Table content will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Machinist Performance Metrics</h2>
+                    <button class="btn btn-sm" id="refreshPerformance">
+                        <i class="fas fa-sync"></i> Refresh
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Skill Matrix</h2>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="skillMatrixChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.js"></script>
+    <script>
+        // Theme toggle functionality
+        const themeToggle = document.getElementById('themeToggle');
+        
+        // Check for saved theme preference
+        if (localStorage.getItem('darkTheme') === 'true') {
+            document.body.classList.add('dark-mode');
+            themeToggle.checked = true;
+        }
+        
+        // Toggle theme when switch is clicked
+        themeToggle.addEventListener('change', function() {
+            if (this.checked) {
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('darkTheme', 'true');
+            } else {
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem('darkTheme', 'false');
+            }
+        });
+        
+        // WebSocket connection
+        let socket;
+        const connectionStatus = document.getElementById('connectionStatus');
+        const connectionText = document.getElementById('connectionText');
+        
+        function connectWebSocket() {
+            socket = new WebSocket('ws://localhost:8766');
+            
+            socket.onopen = function(e) {
+                connectionStatus.classList.add('connected');
+                connectionStatus.classList.remove('disconnected');
+                connectionText.textContent = 'Connected';
+            };
+            
+            socket.onclose = function(event) {
+                connectionStatus.classList.remove('connected');
+                connectionStatus.classList.add('disconnected');
+                connectionText.textContent = 'Disconnected';
+                
+                // Try to reconnect after 5 seconds
+                setTimeout(connectWebSocket, 5000);
+            };
+            
+            socket.onerror = function(error) {
+                console.error('WebSocket Error:', error);
+            };
+            
+            socket.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                // Handle real-time updates if needed
+            };
+        }
+        
+        // Connect to WebSocket
+        connectWebSocket();
+        
+        // Mock data for machinists
+        const machinists = [
+            {
+                id: 1,
+                name: 'John Smith',
+                avatar: null,
+                role: 'Senior Machinist',
+                skillLevel: 'Expert',
+                currentJob: 'JOB-2023-089',
+                performance: 98,
+                status: 'active'
+            },
+            {
+                id: 2,
+                name: 'Maria Rodriguez',
+                avatar: null,
+                role: 'CNC Specialist',
+                skillLevel: 'Advanced',
+                currentJob: 'JOB-2023-092',
+                performance: 95,
+                status: 'active'
+            },
+            {
+                id: 3,
+                name: 'David Chen',
+                avatar: null,
+                role: 'Mill Operator',
+                skillLevel: 'Intermediate',
+                currentJob: 'JOB-2023-087',
+                performance: 87,
+                status: 'active'
+            },
+            {
+                id: 4,
+                name: 'Sarah Johnson',
+                avatar: null,
+                role: 'Lathe Specialist',
+                skillLevel: 'Expert',
+                currentJob: null,
+                performance: 92,
+                status: 'break'
+            },
+            {
+                id: 5,
+                name: 'Michael Brown',
+                avatar: null,
+                role: 'Apprentice',
+                skillLevel: 'Beginner',
+                currentJob: 'JOB-2023-090',
+                performance: 78,
+                status: 'active'
+            },
+            {
+                id: 6,
+                name: 'Emily Wilson',
+                avatar: null,
+                role: 'Quality Control',
+                skillLevel: 'Advanced',
+                currentJob: null,
+                performance: 94,
+                status: 'offline'
+            },
+            {
+                id: 7,
+                name: 'Robert Taylor',
+                avatar: null,
+                role: 'Maintenance Specialist',
+                skillLevel: 'Advanced',
+                currentJob: 'MAINT-2023-012',
+                performance: 91,
+                status: 'active'
+            }
+        ];
+        
+        // Populate machinists table
+        function populateMachinistsTable() {
+            const machinistsTable = document.getElementById('machinistsTable');
+            machinistsTable.innerHTML = '';
+            
+            machinists.forEach(machinist => {
+                const row = document.createElement('tr');
+                
+                // Status badge class
+                let statusBadgeClass = '';
+                let statusText = '';
+                
+                switch(machinist.status) {
+                    case 'active':
+                        statusBadgeClass = 'badge-success';
+                        statusText = 'Active';
+                        break;
+                    case 'break':
+                        statusBadgeClass = 'badge-warning';
+                        statusText = 'On Break';
+                        break;
+                    case 'offline':
+                        statusBadgeClass = 'badge-danger';
+                        statusText = 'Offline';
+                        break;
+                }
+                
+                // Performance color
+                let performanceColor = '';
+                if (machinist.performance >= 90) {
+                    performanceColor = 'var(--success-color)';
+                } else if (machinist.performance >= 80) {
+                    performanceColor = 'var(--warning-color)';
+                } else {
+                    performanceColor = 'var(--danger-color)';
+                }
+                
+                row.innerHTML = `
+                    <td>
+                        <div class="machinist-profile">
+                            <div class="machinist-avatar">
+                                ${machinist.avatar ? `<img src="${machinist.avatar}" alt="${machinist.name}">` : `<i class="fas fa-user"></i>`}
+                            </div>
+                            <div class="machinist-info">
+                                <div class="machinist-name">${machinist.name}</div>
+                                <div class="machinist-role">${machinist.role}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${machinist.skillLevel}</td>
+                    <td>${machinist.currentJob || 'Not Assigned'}</td>
+                    <td>
+                        <div style="display: flex; align-items: center;">
+                            <div style="width: 100px; height: 8px; background-color: #e0e0e0; border-radius: 4px; margin-right: 10px;">
+                                <div style="width: ${machinist.performance}%; height: 100%; background-color: ${performanceColor}; border-radius: 4px;"></div>
+                            </div>
+                            <span>${machinist.performance}%</span>
+                        </div>
+                    </td>
+                    <td><span class="badge ${statusBadgeClass}">${statusText}</span></td>
+                    <td>
+                        <button class="btn btn-sm" title="View Details"><i class="fas fa-eye"></i></button>
+                        <button class="btn btn-sm btn-warning" title="Edit"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-sm btn-danger" title="Remove"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                
+                machinistsTable.appendChild(row);
+            });
+        }
+        
+        // Initialize performance chart
+        function initPerformanceChart() {
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            
+            const performanceData = {
+                labels: machinists.map(m => m.name),
+                datasets: [
+                    {
+                        label: 'Efficiency',
+                        data: machinists.map(m => m.performance),
+                        backgroundColor: 'rgba(25, 118, 210, 0.5)',
+                        borderColor: 'rgba(25, 118, 210, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Quality',
+                        data: machinists.map(() => Math.floor(Math.random() * 20) + 80), // Random data between 80-100
+                        backgroundColor: 'rgba(76, 175, 80, 0.5)',
+                        borderColor: 'rgba(76, 175, 80, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'On-Time Completion',
+                        data: machinists.map(() => Math.floor(Math.random() * 25) + 75), // Random data between 75-100
+                        backgroundColor: 'rgba(255, 193, 7, 0.5)',
+                        borderColor: 'rgba(255, 193, 7, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            };
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: performanceData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Initialize skill matrix chart
+        function initSkillMatrixChart() {
+            const ctx = document.getElementById('skillMatrixChart').getContext('2d');
+            
+            const skills = ['CNC Programming', 'Lathe Operation', 'Mill Operation', 'Quality Control', 'Maintenance', 'CAD/CAM'];
+            
+            const skillMatrixData = {
+                labels: machinists.map(m => m.name),
+                datasets: skills.map((skill, index) => {
+                    const colors = [
+                        'rgba(25, 118, 210, 0.7)',
+                        'rgba(76, 175, 80, 0.7)',
+                        'rgba(255, 193, 7, 0.7)',
+                        'rgba(244, 67, 54, 0.7)',
+                        'rgba(156, 39, 176, 0.7)',
+                        'rgba(255, 87, 34, 0.7)'
+                    ];
+                    
+                    return {
+                        label: skill,
+                        data: machinists.map(() => Math.floor(Math.random() * 5) + 1), // Random skill level 1-5
+                        backgroundColor: colors[index % colors.length]
+                    };
+                })
+            };
+            
+            new Chart(ctx, {
+                type: 'radar',
+                data: skillMatrixData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 5,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            populateMachinistsTable();
+            initPerformanceChart();
+            initSkillMatrixChart();
+            
+            // Refresh button handlers
+            document.getElementById('refreshMachinists').addEventListener('click', populateMachinistsTable);
+            document.getElementById('refreshPerformance').addEventListener('click', initPerformanceChart);
+        });
+    </script>
+</body>
+</html>

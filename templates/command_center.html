@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manufacturing Command Center | JobBOSS² + QuickBooks + OEE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #1976D2;
+            --secondary-color: #424242;
+            --success-color: #4CAF50;
+            --warning-color: #FFC107;
+            --danger-color: #F44336;
+            --light-color: #f5f5f5;
+            --dark-color: #212121;
+            --card-bg-light: #ffffff;
+            --card-bg-dark: #333333;
+            --text-light: #212121;
+            --text-dark: #f5f5f5;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-color);
+            color: var(--text-light);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 0;
+            margin: 0;
+        }
+        
+        /* Dark mode */
+        body.dark-mode {
+            background-color: var(--dark-color);
+            color: var(--text-dark);
+        }
+        
+        .dark-mode .card {
+            background-color: var(--card-bg-dark);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        
+        .dark-mode .header {
+            background-color: #1a1a1a;
+        }
+        
+        .dark-mode .sidebar {
+            background-color: #2a2a2a;
+        }
+        
+        .dark-mode .metric-label {
+            color: #aaa;
+        }
+        
+        /* Layout */
+        .container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            grid-template-rows: 60px 1fr 40px;
+            grid-template-areas:
+                "header header"
+                "sidebar main"
+                "footer footer";
+            height: 100vh;
+        }
+        
+        /* Header */
+        .header {
+            grid-area: header;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+        
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            grid-area: sidebar;
+            background-color: #f0f0f0;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar-section {
+            margin-bottom: 25px;
+        }
+        
+        .sidebar-section h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .sidebar-item {
+            display: block;
+            padding: 8px 10px;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            text-decoration: none;
+            color: var(--text-light);
+        }
+        
+        .sidebar-item:hover {
+            background-color: rgba(0,0,0,0.05);
+        }
+        
+        .sidebar-item.active {
+            background-color: rgba(25, 118, 210, 0.1);
+            border-left: 3px solid var(--primary-color);
+        }
+        
+        .sidebar-item i {
+            margin-right: 8px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .dark-mode .sidebar-item {
+            color: var(--text-dark);
+        }
+        
+        .dark-mode .sidebar-item:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        
+        .dark-mode .sidebar-item.active {
+            background-color: rgba(25, 118, 210, 0.3);
+        }
+        
+        /* Main content */
+        .main {
+            grid-area: main;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        /* Dashboard grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        /* Cards */
+        .card {
+            background-color: var(--card-bg-light);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        }
+        
+        .card-header {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin: 0;
+        }
+        
+        .card-body {
+            padding: 15px;
+        }
+        
+        .card-footer {
+            padding: 10px 15px;
+            border-top: 1px solid #eee;
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        /* Machine cards */
+        .machine-card {
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+        }
+        
+        .machine-image-container {
+            position: relative;
+            height: 180px;
+            overflow: hidden;
+        }
+        
+        .machine-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .machine-status {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: white;
+            background-color: var(--success-color);
+        }
+        
+        .machine-status.warning {
+            background-color: var(--warning-color);
+        }
+        
+        .machine-status.danger {
+            background-color: var(--danger-color);
+        }
+        
+        .machine-info {
+            padding: 15px;
+        }
+        
+        .machine-name {
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .machine-type {
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        /* Metrics */
+        .metrics-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .metric {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .metric-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .metric-value {
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+        
+        /* Progress bars */
+        .progress-container {
+            margin-top: 10px;
+            margin-bottom: 5px;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #eee;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: var(--success-color);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            background-image: linear-gradient(45deg, rgba(255,255,255,0.15) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0.15) 75%, transparent 75%, transparent);
+            background-size: 20px 20px;
+            animation: progress-bar-stripes 1s linear infinite;
+        }
+        
+        .progress-fill.warning {
+            background-color: var(--warning-color);
+        }
+        
+        .progress-fill.danger {
+            background-color: var(--danger-color);
+        }
+        
+        @keyframes progress-bar-stripes {
+            from { background-position: 0 0; }
+            to { background-position: 20px 0; }
+        }
+        
+        /* Summary cards */
+        .summary-card {
+            padding: 15px;
+            border-radius: 8px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .summary-card.primary {
+            background-color: var(--primary-color);
+        }
+        
+        .summary-card.success {
+            background-color: var(--success-color);
+        }
+        
+        .summary-card.warning {
+            background-color: var(--warning-color);
+        }
+        
+        .summary-card.danger {
+            background-color: var(--danger-color);
+        }
+        
+        .summary-icon {
+            font-size: 2.5rem;
+            opacity: 0.8;
+        }
+        
+        .summary-info {
+            text-align: right;
+        }
+        
+        .summary-value {
+            font-size: 1.8rem;
+            font-weight: 500;
+            line-height: 1;
+            margin-bottom: 5px;
+        }
+        
+        .summary-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        /* Charts section */
+        .chart-container {
+            height: 300px;
+            margin-bottom: 20px;
+        }
+        
+        /* Footer */
+        .footer {
+            grid-area: footer;
+            background-color: var(--secondary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            font-size: 0.85rem;
+        }
+        
+        .connection-status {
+            display: flex;
+            align-items: center;
+        }
+        
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-indicator.connected {
+            background-color: var(--success-color);
+        }
+        
+        .status-indicator.disconnected {
+            background-color: var(--danger-color);
+        }
+        
+        /* Toggle switch */
+        .theme-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .theme-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--primary-color);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        /* Data tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .data-table th {
+            background-color: #f5f5f5;
+            font-weight: 500;
+        }
+        
+        .dark-mode .data-table th {
+            background-color: #333;
+        }
+        
+        .dark-mode .data-table td,
+        .dark-mode .data-table th {
+            border-bottom: 1px solid #444;
+        }
+        
+        .data-table tbody tr:hover {
+            background-color: rgba(0,0,0,0.03);
+        }
+        
+        .dark-mode .data-table tbody tr:hover {
+            background-color: rgba(255,255,255,0.05);
+        }
+        
+        /* Material cards */
+        .material-card {
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+        }
+        
+        .material-name {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+        
+        .material-stock {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .material-units {
+            font-size: 0.9rem;
+            color: #666;
+            margin-left: 5px;
+        }
+        
+        .dark-mode .material-units {
+            color: #aaa;
+        }
+        
+        .stock-status {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+        
+        .stock-status.good {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+        }
+        
+        .stock-status.warning {
+            background-color: rgba(255, 193, 7, 0.2);
+            color: #FFC107;
+        }
+        
+        .stock-status.critical {
+            background-color: rgba(244, 67, 54, 0.2);
+            color: #F44336;
+        }
+        
+        .dark-mode .stock-status.good {
+            background-color: rgba(76, 175, 80, 0.3);
+        }
+        
+        .dark-mode .stock-status.warning {
+            background-color: rgba(255, 193, 7, 0.3);
+        }
+        
+        .dark-mode .stock-status.critical {
+            background-color: rgba(244, 67, 54, 0.3);
+        }
+        
+        /* Loading text */
+        .loading-text {
+            color: #999;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        /* Refresh button */
+        .btn-refresh {
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 5px;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+        
+        .btn-refresh:hover {
+            background-color: rgba(0,0,0,0.05);
+            color: var(--primary-color);
+        }
+        
+        .dark-mode .btn-refresh {
+            color: #aaa;
+        }
+        
+        .dark-mode .btn-refresh:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "header"
+                    "main"
+                    "footer";
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Manufacturing Command Center</h1>
+            <div class="header-controls">
+                <div class="connection-status">
+                    <div class="status-indicator disconnected" id="connectionStatus"></div>
+                    <span id="connectionText">Disconnected</span>
+                </div>
+                <label class="theme-switch">
+                    <input type="checkbox" id="themeToggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </header>
+        
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Dashboard</h3>
+                <a href="/" class="sidebar-item active">
+                    <i class="fas fa-tachometer-alt"></i> Overview
+                </a>
+                <a href="/analytics" class="sidebar-item">
+                    <i class="fas fa-chart-line"></i> Analytics
+                </a>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Data Sources</h3>
+                <a href="/jobboss" class="sidebar-item">
+                    <i class="fas fa-industry"></i> JobBOSS²
+                </a>
+                <a href="/quickbooks" class="sidebar-item">
+                    <i class="fas fa-file-invoice-dollar"></i> QuickBooks
+                </a>
+                <a href="/oee" class="sidebar-item">
+                    <i class="fas fa-cogs"></i> OEE Data
+                </a>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Machine Groups</h3>
+                <a href="/mills" class="sidebar-item">
+                    <i class="fas fa-tools"></i> Mills
+                </a>
+                <a href="/lathes" class="sidebar-item">
+                    <i class="fas fa-sync"></i> Lathes
+                </a>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Resources</h3>
+                <a href="/machinists" class="sidebar-item">
+                    <i class="fas fa-users"></i> Machinists
+                </a>
+                <a href="/schedules" class="sidebar-item">
+                    <i class="fas fa-calendar-alt"></i> Shift Schedules
+                </a>
+                <a href="/machines" class="sidebar-item">
+                    <i class="fas fa-robot"></i> All Machines
+                </a>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main">
+            <h2>Factory Overview</h2>
+            <p>Real-time OEE data and key metrics from JobBOSS² and QuickBooks</p>
+            
+            <!-- Summary Cards -->
+            <div class="dashboard-grid" style="grid-template-columns: repeat(4, 1fr); margin-top: 20px;">
+                <div class="summary-card primary">
+                    <i class="fas fa-percentage summary-icon"></i>
+                    <div class="summary-info">
+                        <div class="summary-value" id="avgOee">0%</div>
+                        <div class="summary-label">Average OEE</div>
+                    </div>
+                </div>
+                
+                <div class="summary-card success">
+                    <i class="fas fa-dollar-sign summary-icon"></i>
+                    <div class="summary-info">
+                        <div class="summary-value" id="totalRevenue">$0</div>
+                        <div class="summary-label">Total Revenue</div>
+                    </div>
+                </div>
+                
+                <div class="summary-card warning">
+                    <i class="fas fa-tasks summary-icon"></i>
+                    <div class="summary-info">
+                        <div class="summary-value" id="activeJobs">0</div>
+                        <div class="summary-label">Active Jobs</div>
+                    </div>
+                </div>
+                
+                <div class="summary-card danger">
+                    <i class="fas fa-exclamation-triangle summary-icon"></i>
+                    <div class="summary-info">
+                        <div class="summary-value" id="alerts">0</div>
+                        <div class="summary-label">Alerts</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Machine Cards -->
+            <h3 style="margin-top: 30px; margin-bottom: 15px;">Machine Status</h3>
+            <div class="section-header">
+                <button class="btn-refresh" onclick="refreshMachineData()"><i class="fas fa-sync"></i> Refresh Machines</button>
+            </div>
+            <div class="dashboard-grid" id="machineContainer">
+                <!-- Machine cards will be inserted here dynamically -->
+            </div>
+            
+            <!-- JobBoss2 Jobs Section -->
+            <h3 style="margin-top: 30px; margin-bottom: 15px;">Active Jobs (JobBOSS²)</h3>
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Current Production Jobs</h3>
+                    <button class="btn-refresh" onclick="loadJobsData()"><i class="fas fa-sync"></i></button>
+                </div>
+                <div class="card-body">
+                    <table class="data-table" id="jobsTable">
+                        <thead>
+                            <tr>
+                                <th>Job ID</th>
+                                <th>Customer</th>
+                                <th>Part</th>
+                                <th>Machine</th>
+                                <th>Due Date</th>
+                                <th>Progress</th>
+                                <th>Est. Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Jobs will be inserted here dynamically -->
+                            <tr>
+                                <td colspan="7" class="loading-text">Loading jobs data...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Materials Inventory Section -->
+            <h3 style="margin-top: 30px; margin-bottom: 15px;">Materials Inventory</h3>
+            <div class="section-header">
+                <button class="btn-refresh" onclick="loadMaterialsData()"><i class="fas fa-sync"></i> Refresh Materials</button>
+            </div>
+            <div class="dashboard-grid" style="grid-template-columns: repeat(4, 1fr);">
+                <!-- Material cards will be inserted here dynamically -->
+                <div class="card" style="text-align: center; padding: 20px;">
+                    <p class="loading-text">Loading materials data...</p>
+                </div>
+            </div>
+            
+            <!-- QuickBooks Financial Section -->
+            <h3 style="margin-top: 30px; margin-bottom: 15px;">Financial Overview (QuickBooks)</h3>
+            <div class="dashboard-grid" style="grid-template-columns: 2fr 1fr;">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Monthly Revenue</h3>
+                        <button class="btn-refresh" onclick="loadRevenueData()"><i class="fas fa-sync"></i></button>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container" id="revenueChart">
+                            <!-- Chart will be rendered here -->
+                            <p style="text-align: center; padding-top: 120px;">Loading revenue data...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Recent Invoices</h3>
+                        <button class="btn-refresh" onclick="loadInvoicesData()"><i class="fas fa-sync"></i></button>
+                    </div>
+                    <div class="card-body">
+                        <table class="data-table" id="invoicesTable">
+                            <thead>
+                                <tr>
+                                    <th>Invoice</th>
+                                    <th>Customer</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Invoices will be inserted here dynamically -->
+                                <tr>
+                                    <td colspan="4" class="loading-text">Loading invoice data...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Charts Section -->
+            <h3 style="margin-top: 30px; margin-bottom: 15px;">Performance Analytics</h3>
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">OEE Trend Analysis</h3>
+                    <button class="btn-refresh" onclick="refreshOEEChart()"><i class="fas fa-sync"></i></button>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container" id="oeeChart">
+                        <!-- Chart will be rendered here -->
+                        <p style="text-align: center; padding-top: 120px;">Loading chart data...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="footer">
+            <div id="lastUpdate">Last update: Never</div>
+            <div>JobBOSS² + QuickBooks + OEE Dashboard v1.0</div>
+        </footer>
+    </div>
+
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        // Store machine data and history
+        let machines = {
+            'mill-01': {
+                name: 'Mill-01',
+                type: 'CNC Mill',
+                status: 'Running',
+                oee: 92.5,
+                temperature: 72.3,
+                job: 'JOB-2023-089',
+                revenue: 125000,
+                thumbnail: 'mill_01.jpg'
+            },
+            'mill-02': {
+                name: 'Mill-02',
+                type: 'CNC Mill',
+                status: 'Idle',
+                oee: 87.2,
+                temperature: 68.1,
+                job: 'JOB-2023-092',
+                revenue: 98000,
+                thumbnail: 'mill_02.jpg'
+            },
+            'mill-03': {
+                name: 'Mill-03',
+                type: 'CNC Mill',
+                status: 'Running',
+                oee: 94.1,
+                temperature: 74.8,
+                job: 'JOB-2023-087',
+                revenue: 142000,
+                thumbnail: 'mill_03.jpg'
+            },
+            'lathe-01': {
+                name: 'Lathe-01',
+                type: 'CNC Lathe',
+                status: 'Running',
+                oee: 89.7,
+                temperature: 71.2,
+                job: 'JOB-2023-090',
+                revenue: 87500,
+                thumbnail: 'lathe_01.jpg'
+            },
+            'lathe-02': {
+                name: 'Lathe-02',
+                type: 'CNC Lathe',
+                status: 'Setup',
+                oee: 76.3,
+                temperature: 69.5,
+                job: 'JOB-2023-091',
+                revenue: 65000,
+                thumbnail: 'lathe_02.jpg'
+            }
+        };
+        let machineHistory = {};
+        let oeeChart = null;
+        
+        // WebSocket connection
+        let socket;
+        let isConnected = false;
+        
+        // Connect to WebSocket server
+        function connectWebSocket() {
+            socket = new WebSocket('ws://localhost:8766');
+            
+            socket.onopen = function(e) {
+                console.log('Connected to WebSocket server');
+                isConnected = true;
+                updateConnectionStatus();
+            };
+            
+            socket.onmessage = function(event) {
+                console.log('Data received:', event.data);
+                const data = JSON.parse(event.data);
+                updateDashboard(data);
+            };
+            
+            socket.onclose = function(event) {
+                if (event.wasClean) {
+                    console.log(`Connection closed cleanly, code=${event.code} reason=${event.reason}`);
+                } else {
+                    console.log('Connection died');
+                }
+                isConnected = false;
+                updateConnectionStatus();
+                
+                // Try to reconnect after 5 seconds
+                setTimeout(connectWebSocket, 5000);
+            };
+            
+            socket.onerror = function(error) {
+                console.log(`WebSocket error: ${error.message}`);
+                isConnected = false;
+                updateConnectionStatus();
+            };
+        }
+        
+        // Update connection status indicator
+        function updateConnectionStatus() {
+            const statusElement = document.getElementById('connectionStatus');
+            const textElement = document.getElementById('connectionText');
+            
+            if (isConnected) {
+                statusElement.className = 'status-indicator connected';
+                textElement.textContent = 'Connected';
+            } else {
+                statusElement.className = 'status-indicator disconnected';
+                textElement.textContent = 'Disconnected';
+            }
+        }
+        
+        // Update dashboard with new data
+        function updateDashboard(data) {
+            if (!data.machines || !Array.isArray(data.machines)) return;
+            
+            // Update machine data
+            data.machines.forEach(machine => {
+                machines[machine.name] = machine;
+                
+                // Initialize history if needed
+                if (!machineHistory[machine.name]) {
+                    machineHistory[machine.name] = {
+                        oee: [],
+                        revenue: [],
+                        timestamps: []
+                    };
+                }
+                
+                // Add current data to history (limit to 20 points)
+                machineHistory[machine.name].oee.push(machine.oee);
+                machineHistory[machine.name].revenue.push(machine.revenue);
+                machineHistory[machine.name].timestamps.push(new Date().toLocaleTimeString());
+                
+                // Keep only last 20 data points
+                if (machineHistory[machine.name].oee.length > 20) {
+                    machineHistory[machine.name].oee.shift();
+                    machineHistory[machine.name].revenue.shift();
+                    machineHistory[machine.name].timestamps.shift();
+                }
+            });
+            
+            // Update machine cards
+            updateMachineCards();
+            
+            // Update summary metrics
+            updateSummaryMetrics();
+            
+            // Update charts
+            updateCharts();
+            
+            // Update last update time
+            document.getElementById('lastUpdate').textContent = 
+                `Last update: ${new Date().toLocaleTimeString()}`;
+        }
+        
+        // Update machine cards
+        function updateMachineCards() {
+            const container = document.getElementById('machineContainer');
+            
+            // Clear container
+            container.innerHTML = '';
+            
+            // Create machine cards
+            Object.values(machines).forEach(machine => {
+                const card = createMachineCard(machine);
+                container.appendChild(card);
+            });
+        }
+        
+        // Update summary metrics
+        function updateSummaryMetrics() {
+            // Calculate average OEE
+            const machineValues = Object.values(machines);
+            if (machineValues.length > 0) {
+                const totalOEE = machineValues.reduce((sum, machine) => sum + machine.oee, 0);
+                const avgOEE = totalOEE / machineValues.length;
+                document.getElementById('avgOee').textContent = `${avgOEE.toFixed(1)}%`;
+            } else {
+                document.getElementById('avgOee').textContent = 'N/A';
+            }
+            
+            // Fetch other summary metrics
+            fetch('/api/dashboard-summary')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Summary data received:', data);
+                    
+                    // Update total revenue
+                    if (data.total_revenue) {
+                        document.getElementById('totalRevenue').textContent = 
+                            `$${Number(data.total_revenue).toLocaleString()}`;
+                    }
+                    
+                    // Update active jobs
+                    if (data.active_jobs) {
+                        document.getElementById('activeJobs').textContent = 
+                            data.active_jobs.toString();
+                    }
+                    
+                    // Update alerts
+                    if (data.alerts) {
+                        document.getElementById('alerts').textContent = 
+                            data.alerts.toString();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching summary data:', error);
+                });
+        }
+        
+        // Refresh machine data
+        function refreshMachineData() {
+            // Show loading indicator
+            const container = document.getElementById('machineContainer');
+            container.innerHTML = '<div class="card" style="text-align: center; padding: 20px;"><p class="loading-text">Refreshing machine data...</p></div>';
+            
+            // Reconnect WebSocket if needed
+            if (!socket || socket.readyState !== WebSocket.OPEN) {
+                connectWebSocket();
+            }
+            
+            // Update last update time
+            document.getElementById('lastUpdate').textContent = 
+                `Last update: ${new Date().toLocaleTimeString()}`;
+                
+            // If we have cached data, update immediately
+            if (Object.keys(machines).length > 0) {
+                updateMachineCards();
+            }
+        }
+        
+        // Refresh OEE chart
+        function refreshOEEChart() {
+            // Show loading indicator
+            const chartContainer = document.getElementById('oeeChart');
+            chartContainer.innerHTML = '<p style="text-align: center; padding-top: 120px;">Refreshing OEE data...</p>';
+            
+            // Fetch OEE history data
+            fetch('/api/oee-history')
+                .then(response => response.json())
+                .then(data => {
+                    // Update chart data with the received data
+                    console.log('OEE history data received:', data);
+                    
+                    // Process the data for the chart
+                    if (data && data.oee_history) {
+                        machineHistory = {};
+                        
+                        // Convert the data format for the chart
+                        Object.keys(data.oee_history).forEach(machineName => {
+                            machineHistory[machineName] = {
+                                oee: data.oee_history[machineName].map(item => item.oee),
+                                timestamps: data.oee_history[machineName].map(item => item.date)
+                            };
+                        });
+                        
+                        // Update the chart
+                        updateOEEChart(chartContainer);
+                    } else {
+                        chartContainer.innerHTML = '<p style="text-align: center; padding-top: 120px;">No OEE data available</p>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching OEE history:', error);
+                    chartContainer.innerHTML = '<p style="text-align: center; padding-top: 120px;">Error loading OEE data. Please try again.</p>';
+                });
+        }
+        
+        // Create a machine card element
+        function createMachineCard(machine) {
+            const card = document.createElement('div');
+            card.className = 'card machine-card';
+            
+            // Determine OEE status and color
+            let oeeStatus = 'success';
+            let oeeStatusText = 'Optimal';
+            
+            if (machine.oee < 70) {
+                oeeStatus = 'danger';
+                oeeStatusText = 'Critical';
+            } else if (machine.oee < 85) {
+                oeeStatus = 'warning';
+                oeeStatusText = 'Warning';
+            }
+            
+            // Use the correct path to the thumbnail image
+            let thumbnailPath = "/static/omniverse_extension/thumbnails/";
+            if (machine.thumbnail) {
+                const thumbnailFile = machine.thumbnail.split('/').pop();
+                thumbnailPath += thumbnailFile;
+            } else {
+                thumbnailPath = "/static/omniverse_extension/thumbnails/default_machine.png";
+            }
+            
+            card.innerHTML = `
+                <div class="machine-image-container">
+                    <img class="machine-image" src="${thumbnailPath}" alt="${machine.name}" onerror="this.src='https://via.placeholder.com/320x180?text=Machine+Image'">
+                    <div class="machine-status ${oeeStatus}">${oeeStatusText}</div>
+                </div>
+                
+                <div class="machine-info">
+                    <div class="machine-name">${machine.name}</div>
+                    <div class="machine-type">${machine.type}</div>
+                    
+                    <div class="metrics-container">
+                        <div class="metric">
+                            <span class="metric-label">OEE</span>
+                            <span class="metric-value">${machine.oee}%</span>
+                        </div>
+                        
+                        <div class="metric">
+                            <span class="metric-label">Job</span>
+                            <span class="metric-value">${machine.job}</span>
+                        </div>
+                        
+                        <div class="metric">
+                            <span class="metric-label">Revenue</span>
+                            <span class="metric-value">$${machine.revenue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+                        </div>
+                        
+                        <div class="metric">
+                            <span class="metric-label">Status</span>
+                            <span class="metric-value">${machine.oee > 80 ? 'Running' : (machine.oee > 60 ? 'Idle' : 'Down')}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>OEE Performance</span>
+                            <span>${machine.oee}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill ${oeeStatus}" style="width: ${machine.oee}%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-footer">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Machine ID: ${machine.name.replace(/\s+/g, '').toLowerCase()}</span>
+                        <span>
+                            <a href="#" onclick="showMachineDetails('${machine.name}')">Details</a>
+                        </span>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+        
+        // Update summary metrics
+        function updateSummaryMetrics() {
+            const machineArray = Object.values(machines);
+            
+            if (machineArray.length === 0) return;
+            
+            // Calculate average OEE
+            const avgOee = machineArray.reduce((sum, machine) => sum + machine.oee, 0) / machineArray.length;
+            document.getElementById('avgOee').textContent = `${avgOee.toFixed(1)}%`;
+            
+            // Calculate total revenue
+            const totalRevenue = machineArray.reduce((sum, machine) => sum + machine.revenue, 0);
+            document.getElementById('totalRevenue').textContent = `$${totalRevenue.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0})}`;
+            
+            // Count active jobs (unique job numbers)
+            const uniqueJobs = new Set(machineArray.map(machine => machine.job));
+            document.getElementById('activeJobs').textContent = uniqueJobs.size;
+            
+            // Count alerts (machines with OEE < 70%)
+            const alerts = machineArray.filter(machine => machine.oee < 70).length;
+            document.getElementById('alerts').textContent = alerts;
+        }
+        
+        // Load JobBoss2 jobs data
+        function loadJobsData() {
+            fetch('/api/jobs')
+                .then(response => response.json())
+                .then(data => {
+                    const jobsTable = document.getElementById('jobsTable').getElementsByTagName('tbody')[0];
+                    jobsTable.innerHTML = '';
+                    
+                    data.jobs.forEach(job => {
+                        const row = document.createElement('tr');
+                        
+                        // Determine progress status color
+                        let progressClass = 'success';
+                        if (job.completion < 50) {
+                            progressClass = 'danger';
+                        } else if (job.completion < 75) {
+                            progressClass = 'warning';
+                        }
+                        
+                        row.innerHTML = `
+                            <td>${job.job_id}</td>
+                            <td>${job.customer}</td>
+                            <td>${job.part}</td>
+                            <td>${job.machine}</td>
+                            <td>${job.due_date}</td>
+                            <td>
+                                <div class="progress-container" style="margin: 0;">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill ${progressClass}" style="width: ${job.completion}%"></div>
+                                    </div>
+                                    <div style="text-align: right; font-size: 0.8rem; margin-top: 3px;">${job.completion}%</div>
+                                </div>
+                            </td>
+                            <td>$${job.estimated_revenue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        `;
+                        
+                        jobsTable.appendChild(row);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading jobs data:', error);
+                    document.getElementById('jobsTable').getElementsByTagName('tbody')[0].innerHTML = 
+                        '<tr><td colspan="7" class="loading-text">Error loading jobs data</td></tr>';
+                });
+        }
+        
+        // Load materials data
+        function loadMaterialsData() {
+            // Show loading indicator
+            const container = document.getElementById('materialsContainer');
+            if (!container) {
+                console.error('Materials container not found');
+                return;
+            }
+            
+            container.innerHTML = '<div class="card" style="text-align: center; padding: 20px;"><p class="loading-text">Refreshing materials data...</p></div>';
+            
+            fetch('/api/materials')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Materials data received:', data);
+                    container.innerHTML = '';
+                    
+                    if (!data.materials || !Array.isArray(data.materials)) {
+                        container.innerHTML = '<div class="card" style="text-align: center; padding: 20px;"><p>No materials data available</p></div>';
+                        return;
+                    }
+                    
+                    data.materials.forEach(material => {
+                        const card = document.createElement('div');
+                        card.className = 'card material-card';
+                        
+                        // Determine status badge
+                        let statusClass = 'success';
+                        let statusText = 'In Stock';
+                        
+                        // Check if we have in_stock or quantity field
+                        const stockAmount = material.in_stock || material.quantity || 0;
+                        const reorderPoint = material.reorder_point || 0;
+                        const units = material.units || material.unit || '';
+                        
+                        if (stockAmount <= reorderPoint) {
+                            statusClass = 'danger';
+                            statusText = 'Reorder';
+                        } else if (stockAmount <= reorderPoint * 1.5) {
+                            statusClass = 'warning';
+                            statusText = 'Low';
+                        }
+                        
+                        card.innerHTML = `
+                            <div class="material-header">
+                                <h4>${material.name}</h4>
+                                <span class="badge ${statusClass}">${statusText}</span>
+                            </div>
+                            <div class="material-details">
+                                <p><strong>ID:</strong> ${material.id || 'N/A'}</p>
+                                <p><strong>Quantity:</strong> ${stockAmount} ${units}</p>
+                                <p><strong>Reorder Point:</strong> ${reorderPoint} ${units}</p>
+                                <p><strong>Last Updated:</strong> ${material.last_updated || new Date().toLocaleDateString()}</p>
+                            </div>
+                        `;
+                        
+                        container.appendChild(card);
+                    });
+                    
+                    // Update last update time
+                    document.getElementById('lastUpdate').textContent = 
+                        `Last update: ${new Date().toLocaleTimeString()}`;
+                })
+                .catch(error => {
+                    console.error('Error fetching materials:', error);
+                    container.innerHTML = '<div class="card" style="text-align: center; padding: 20px;"><p>Error loading materials data. Please try again.</p></div>';
+                });
+        }
+        
+        // Load QuickBooks invoices data
+        function loadInvoicesData() {
+            // Show loading indicator
+            const invoicesTable = document.getElementById('invoicesTable').getElementsByTagName('tbody')[0];
+            invoicesTable.innerHTML = '<tr><td colspan="4" class="loading-text">Refreshing invoice data...</td></tr>';
+            
+            fetch('/api/invoices')
+                .then(response => response.json())
+                .then(data => {
+                    invoicesTable.innerHTML = '';
+                    
+                    data.invoices.forEach(invoice => {
+                        const row = document.createElement('tr');
+                        
+                        // Determine status class
+                        let statusClass = '';
+                        if (invoice.status === 'Paid') {
+                            statusClass = 'success';
+                        } else if (invoice.status === 'Overdue') {
+                            statusClass = 'danger';
+                        } else if (invoice.status === 'Pending') {
+                            statusClass = 'warning';
+                        }
+                        
+                        row.innerHTML = `
+                            <td>${invoice.invoice_id}</td>
+                            <td>${invoice.customer}</td>
+                            <td>$${invoice.amount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                            <td><span class="badge ${statusClass}">${invoice.status}</span></td>
+                        `;
+                        
+                        invoicesTable.appendChild(row);
+                    });
+                    
+                    // Update last update time
+                    document.getElementById('lastUpdate').textContent = 
+                        `Last update: ${new Date().toLocaleTimeString()}`;
+                })
+                .catch(error => {
+                    console.error('Error fetching invoices:', error);
+                    invoicesTable.innerHTML = '<tr><td colspan="4" class="loading-text">Error loading invoice data. Please try again.</td></tr>';
+                });
+        }
+        
+        // Load revenue chart data
+        function loadRevenueData() {
+            fetch('/api/revenue')
+                .then(response => response.json())
+                .then(data => {
+                    const chartContainer = document.getElementById('revenueChart');
+                    
+                    // Extract data for chart
+                    const labels = data.revenue.map(item => item.month);
+                    const values = data.revenue.map(item => item.amount);
+                    
+                    // Create chart
+                    const ctx = document.createElement('canvas');
+                    chartContainer.innerHTML = '';
+                    chartContainer.appendChild(ctx);
+                    
+                    new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Monthly Revenue',
+                                data: values,
+                                backgroundColor: 'rgba(25, 118, 210, 0.7)',
+                                borderColor: 'rgba(25, 118, 210, 1)',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        callback: function(value) {
+                                            return '$' + value.toLocaleString();
+                                        }
+                                    }
+                                }
+                            },
+                            plugins: {
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            return '$' + context.parsed.y.toLocaleString();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading revenue data:', error);
+                    document.getElementById('revenueChart').innerHTML = 
+                        '<p style="text-align: center; padding-top: 120px;">Error loading revenue data</p>';
+                });
+        }
+        
+        // Update charts
+        function updateCharts() {
+            // Update OEE chart
+            const chartContainer = document.getElementById('oeeChart');
+            if (chartContainer) {
+                updateOEEChart(chartContainer);
+            }
+        }
+        
+        // Update OEE chart with machine history data
+        function updateOEEChart(chartContainer) {
+            // Clear the container first
+            chartContainer.innerHTML = '';
+            
+            // Check if we have machine history data
+            if (!machineHistory || Object.keys(machineHistory).length === 0) {
+                chartContainer.innerHTML = '<p style="text-align: center; padding-top: 120px;">No OEE data available</p>';
+                return;
+            }
+            
+            console.log('Updating OEE chart with data:', machineHistory);
+            
+            // Get machine names and prepare labels
+            const machineNames = Object.keys(machineHistory);
+            
+            // Use timestamps from the first machine as labels
+            // If no timestamps, use generic labels
+            let labels = [];
+            if (machineNames.length > 0 && machineHistory[machineNames[0]].timestamps) {
+                labels = machineHistory[machineNames[0]].timestamps;
+            } else {
+                // Generate generic labels if no timestamps
+                const dataPoints = machineNames.length > 0 && machineHistory[machineNames[0]].oee ? 
+                    machineHistory[machineNames[0]].oee.length : 5;
+                
+                for (let i = 0; i < dataPoints; i++) {
+                    labels.push(`Day ${i+1}`);
+                }
+            }
+            
+            // Prepare datasets
+            const datasets = machineNames.map((name, index) => {
+                // Generate a color based on index
+                const hue = (index * 137) % 360;
+                const color = `hsl(${hue}, 70%, 60%)`;
+                
+                return {
+                    label: name,
+                    data: machineHistory[name].oee,
+                    borderColor: color,
+                    backgroundColor: `${color}33`,
+                    tension: 0.3,
+                    fill: false
+                };
+            });
+            
+            // Create or update chart
+            if (!oeeChart) {
+                // Create new chart
+                const ctx = document.createElement('canvas');
+                chartContainer.innerHTML = '';
+                chartContainer.appendChild(ctx);
+                
+                oeeChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: datasets
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                min: 50,
+                                max: 100,
+                                title: {
+                                    display: true,
+                                    text: 'OEE %'
+                                }
+                            }
+                        },
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'OEE Performance Over Time'
+                            },
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            } else {
+                // Update existing chart
+                oeeChart.data.labels = labels;
+                oeeChart.data.datasets = datasets;
+                oeeChart.update();
+            }
+        }
+        
+        // Show machine details (placeholder function)
+        function showMachineDetails(machineName) {
+            alert(`Detailed view for ${machineName} would open here`);
+        }
+        
+        // Dark mode toggle
+        function toggleDarkMode(isDark) {
+            const body = document.body;
+            if (isDark) {
+                body.classList.add('dark-mode');
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                body.classList.remove('dark-mode');
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        }
+        
+        // Initialize theme toggle
+        function initThemeToggle() {
+            const darkModeToggle = document.getElementById('themeToggle');
+            const darkMode = localStorage.getItem('darkMode');
+            
+            if (darkMode === 'enabled') {
+                darkModeToggle.checked = true;
+                toggleDarkMode(true);
+            }
+            
+            // Add event listener for dark mode toggle
+            darkModeToggle.addEventListener('change', function(event) {
+                toggleDarkMode(event.target.checked);
+            });
+        }
+        
+        // Auto-refresh all data periodically with realistic updates
+        function autoRefreshData() {
+            updateSummaryMetrics();
+            refreshMachineData();
+            refreshOEEChart();
+            refreshMaterials();
+            refreshJobs();
+            refreshInvoices();
+            refreshRevenue();
+        }
+        
+        // Simulate real-time data changes
+        function simulateDataChanges() {
+            // Randomly update machine OEE values
+            Object.keys(machines).forEach(machineId => {
+                const machine = machines[machineId];
+                // Small random fluctuations in OEE (±2%)
+                const change = (Math.random() - 0.5) * 4;
+                machine.oee = Math.max(70, Math.min(100, machine.oee + change));
+                
+                // Occasionally change status
+                if (Math.random() < 0.05) { // 5% chance
+                    const statuses = ['Running', 'Idle', 'Setup'];
+                    machine.status = statuses[Math.floor(Math.random() * statuses.length)];
+                }
+                
+                // Update temperature with realistic fluctuations
+                machine.temperature = Math.max(65, Math.min(85, machine.temperature + (Math.random() - 0.5) * 2));
+            });
+        }
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            connectWebSocket();
+            
+            // Initial data load - refresh all views immediately
+            console.log('Loading dashboard - refreshing all data...');
+            autoRefreshData();
+            
+            // Initialize theme toggle
+            initThemeToggle();
+            
+            // Set up periodic updates with realistic intervals
+            setInterval(simulateDataChanges, 5000); // Simulate data changes every 5 seconds
+            setInterval(autoRefreshData, 15000); // Full refresh every 15 seconds
+            setInterval(updateSummaryMetrics, 3000); // Update summary cards every 3 seconds
+            setInterval(refreshMachineData, 8000); // Update machine data every 8 seconds
+        });
+    </script>
+</body>
+</html>

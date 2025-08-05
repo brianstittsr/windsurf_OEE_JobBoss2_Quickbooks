@@ -1,0 +1,9 @@
+2025-08-05 15:12:19,953 INFO: server listening on 127.0.0.1:8765
+2025-08-05 15:12:19,954 INFO: server listening on [::1]:8765
+2025-08-05 15:12:19,954 INFO: WebSocket server started at ws://localhost:8765
+2025-08-05 15:12:44,803 INFO: connection open
+2025-08-05 15:12:44,804 ERROR: connection handler failed
+Traceback (most recent call last):
+  File "C:\Users\Buyer\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.10_qbz5n2kfra8p0\LocalCache\local-packages\Python310\site-packages\websockets\asyncio\server.py", line 376, in conn_handler
+    await self.handler(connection)
+TypeError: echo_server() missing 1 required positional argument: 'path'
